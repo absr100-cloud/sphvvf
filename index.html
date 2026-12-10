@@ -60,12 +60,56 @@ h2{font-size:clamp(22px,43.2px,40px);color:var(--blue);margin:0 0 .4em}
 .arrow{all:unset;cursor:pointer;font-size:22px;color:var(--mid);padding:0 10px}
 .draft{position:fixed;top:12px;right:-48px;transform:rotate(35deg);background:var(--bad);color:#fff;font-size:11px;font-weight:700;padding:5px 60px;z-index:6;letter-spacing:.05em}
 .brand{position:absolute;top:14px;left:18px;height:34px;z-index:5;opacity:.9}
-html,body{width:100%;height:100%;overflow:hidden;touch-action:pan-y}
+html,body{width:100%;height:100%;overflow:hidden}
 .stage{position:fixed;left:0;top:0;width:1440px;height:810px;transform-origin:0 0;overflow:hidden;background:var(--bg)}
 .deck{position:absolute;inset:0}
 .rotar{display:none;position:fixed;left:0;right:0;top:0;z-index:20;background:var(--navy);color:#fff;font-size:14px;padding:10px 44px 10px 14px;text-align:center}
 .rotar button{all:unset;position:absolute;right:12px;top:6px;font-size:20px;cursor:pointer}
 @media (orientation:portrait) and (max-width:900px){.rotar.show{display:block}}
+
+body.movil .stage{position:fixed;inset:0;width:100%;height:100%;transform:none!important}
+body.movil .rotar{display:none!important}
+body.movil .brand{height:28px;top:calc(10px + env(safe-area-inset-top,0px));left:14px;z-index:6}
+body.movil .stage::before{content:"";position:absolute;left:0;right:0;top:0;height:calc(48px + env(safe-area-inset-top,0px));background:var(--bg);z-index:5;box-shadow:0 4px 12px rgba(37,54,128,.06)}
+body.movil.hidebrand .stage::before{box-shadow:none}
+body.movil .slide{padding:calc(54px + env(safe-area-inset-top,0px)) 16px 86px;overflow-y:auto;-webkit-overflow-scrolling:touch;transform:translateX(24px)}
+body.movil .slide.on{transform:none}
+body.movil .slide:not(.split):not(.cover){display:block}
+body.movil .split,body.movil .cover{display:block}
+body.movil h1{font-size:52px}
+body.movil h2{font-size:25px;line-height:1.2}
+body.movil .lead{font-size:16px}
+body.movil .sub{font-size:16px}
+body.movil .kicker{font-size:14px}
+body.movil .note{font-size:13px}
+body.movil .hint{display:none}
+body.movil .logo-big{height:48px}
+body.movil .cv-img{height:230px;margin-top:18px}
+body.movil .gal1,body.movil .gal2{height:auto;display:grid;grid-template-rows:none;gap:10px;margin-top:16px}
+body.movil .gal1 .ph,body.movil .gal2 .ph{height:200px}
+body.movil .gal1 .diag{height:auto}
+body.movil .cards{grid-template-columns:1fr 1fr;gap:8px}
+body.movil .razones .card{padding:10px 12px}
+body.movil .razones .card b{font-size:13.5px}
+body.movil .card span{font-size:13px}
+body.movil .rpanel{height:230px;margin-top:14px}
+body.movil .stats{grid-template-columns:1fr 1fr;gap:10px}
+body.movil .num{font-size:34px}
+body.movil .flow{grid-template-columns:1fr 1fr;gap:10px}
+body.movil .step .ph{height:130px}
+body.movil .step b{font-size:13px}
+body.movil .refs{grid-template-columns:1fr 1fr;gap:10px}
+body.movil .ref .ph{height:130px}
+body.movil .ref span{font-size:12.5px}
+body.movil .timeline{grid-template-columns:1fr 1fr}
+body.movil .tl .t{font-size:26px}
+body.movil .ticks{font-size:15px;line-height:1.55}
+body.movil .mini3 .ph{height:84px}
+body.movil .ib{grid-template-columns:110px minmax(0,1fr) 36px;font-size:13px}
+body.movil .grid-cells{grid-template-columns:repeat(3,64px)}
+body.movil .steps4 div{padding:10px;font-size:14px}
+body.movil .ph figcaption{font-size:11px}
+body.movil .nav{position:fixed;left:0;right:0;bottom:0;padding:10px 0 calc(10px + env(safe-area-inset-bottom,0px));background:var(--bg);box-shadow:0 -6px 16px rgba(37,54,128,.08)}
 </style></head><body>
 <div class="rotar">Gira tu teléfono para ver la presentación completa ↻<button aria-label="Cerrar">×</button></div>
 <div class="stage">
@@ -237,10 +281,11 @@ function go(i){cur=Math.max(0,Math.min(S.length-1,i));document.body.classList.to
  S[cur].querySelectorAll('.num').forEach(n=>{const to=+n.dataset.to;let t0=null;const f=ts=>{t0??=ts;const p=Math.min(1,(ts-t0)/1200);n.textContent=Math.round(to*p).toLocaleString('es-MX')+(p===1?(n.dataset.suf||''):'');if(p<1)requestAnimationFrame(f)};requestAnimationFrame(f)});}
 document.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key===' '||e.key==='PageDown')go(cur+1);if(e.key==='ArrowLeft'||e.key==='PageUp')go(cur-1)});
 document.querySelector('.prev').onclick=()=>go(cur-1);document.querySelector('.next').onclick=()=>go(cur+1);
-let x0=null;document.addEventListener('touchstart',e=>x0=e.touches[0].clientX);document.addEventListener('touchend',e=>{if(x0===null)return;const dx=e.changedTouches[0].clientX-x0;if(Math.abs(dx)>50)go(cur+(dx<0?1:-1));x0=null});
+let x0=null,y0=null;document.addEventListener('touchstart',e=>{x0=e.touches[0].clientX;y0=e.touches[0].clientY});document.addEventListener('touchend',e=>{if(x0===null)return;const dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;if(Math.abs(dx)>60&&Math.abs(dx)>1.5*Math.abs(dy))go(cur+(dx<0?1:-1));x0=null});
 document.querySelectorAll('.razones .card').forEach(c=>c.onclick=()=>{const k=c.dataset.k;
  document.querySelectorAll('.razones .card').forEach(x=>x.classList.toggle('open',x===c));
- document.querySelectorAll('.rimg').forEach(x=>x.classList.toggle('on',x.dataset.k===k))});
+ document.querySelectorAll('.rimg').forEach(x=>x.classList.toggle('on',x.dataset.k===k));
+ if(document.body.classList.contains('movil'))document.querySelector('.rpanel').scrollIntoView({behavior:'smooth',block:'nearest'})});
 // bypass: 4 celdas por fase; tradicional = min(celdas sanas por fase)/4 en las 3 fases; SPHVVF = maxima tension de linea balanceada con desplazamiento de neutro
 function lineaNeutro(n){const [a,b,c]=n;let best=0;for(let x=0;x<=180;x+=0.5){for(let y=0;y<=180;y+=0.5){const z=360-x-y;if(z<=0||z>=360)continue;
  const ab=Math.sqrt(a*a+b*b-2*a*b*Math.cos(x*Math.PI/180)),bc=Math.sqrt(b*b+c*c-2*b*c*Math.cos(y*Math.PI/180)),ca=Math.sqrt(c*c+a*a-2*c*a*Math.cos(z*Math.PI/180));const m=Math.min(ab,bc,ca);if(m>best)best=m;}}return best/(4*Math.sqrt(3));}
@@ -254,7 +299,8 @@ document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{document.querySelect
  const ib=[...document.querySelectorAll('.ib')],mx=Math.max(...ib.map(b=>+b.dataset[k]));ib.forEach(b=>{b.querySelector('i').style.setProperty('--w',(+b.dataset[k]/mx*100)+'%');b.querySelector('b').textContent=b.dataset[k]})});
 const st=document.querySelector('.stage');
 function fit(){const d=document.documentElement,W=d.clientWidth,H=d.clientHeight,s=Math.min(W/1440,H/810);
- st.style.transform=`translate(${(W-1440*s)/2}px,${(H-810*s)/2}px) scale(${s})`}
+ const movil=W<760&&H>W;document.body.classList.toggle('movil',movil);
+ st.style.transform=movil?'none':`translate(${(W-1440*s)/2}px,${(H-810*s)/2}px) scale(${s})`}
 addEventListener('resize',fit);addEventListener('orientationchange',()=>setTimeout(fit,200));fit();
 const rot=document.querySelector('.rotar');rot.classList.add('show');rot.querySelector('button').onclick=()=>rot.remove();
 go(0);
